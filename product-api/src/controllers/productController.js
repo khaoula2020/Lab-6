@@ -35,4 +35,12 @@ async function remove(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = {getAll, getOne, create, update, remove};
+async function search(req, res, next) {
+  try {
+    const products = await productService.searchProducts(req.query);
+    res.json(products);
+  } catch (err) { next(err); }
+}
+
+module.exports = {getAll, getOne, create, update, remove, search};
+
