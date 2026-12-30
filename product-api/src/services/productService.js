@@ -1,5 +1,6 @@
 const productRepo = require('../repositories/productRepository');
 const categoryRepo = require('../repositories/categoryRepository');
+const pool = require('../config/db');
 
 async function listProducts() {
   return await productRepo.getAll();
@@ -36,4 +37,37 @@ async function deleteProduct(id) {
   await productRepo.remove(id);
 }
 
-module.exports = {listProducts, getProduct, createProduct, updateProduct, deleteProduct};
+async function createProductWithCategory(product, categoryName) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    let categoryId = product.category_id || null;
+    if (categoryName) {
+      const [catRows] = await connection.execute('SELECT id FROM categories WHERE name = ?', [categoryName]);
+      if (catRows.length) {
+        categoryId = catRows[0].id;
+      } else {
+        const [catResult] = await connection.execute('INSERT INTO categories (name) VALUES (?)', [categoryName]);
+        categoryId = catResult.insertId;
+      }
+    }
+    const [result] = await connection.execute(
+      'INSERT INTO products (name,price,category_id) VALUES (?,?,?)',
+      [product.name, product.price, categoryId]
+    );
+    await connection.commit();
+    return {id: result.insertId, ...product, category_id: categoryId};
+  } catch (e) {
+    await connection.rollback();
+    throw e;
+  } finally {
+    connection.release();
+  }
+}
+
+async function searchProducts(filtres) {
+  return await productRepo.search(filtres);
+}
+
+module.exports = {listProducts, getProduct, createProduct, updateProduct, deleteProduct, searchProducts, createProductWithCategory};
+
