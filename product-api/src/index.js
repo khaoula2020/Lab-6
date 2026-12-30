@@ -18,6 +18,8 @@ async function testConnexion() {
 
 testConnexion();
 
+app.use('/api/products', require('./routes/productRoutes'));
+app.use('/api/categories', require('./routes/categoryRoutes'));
 const errorHandler = require('./middlewares/errorHandler');
 app.use(errorHandler);
 
