@@ -18,4 +18,7 @@ async function testConnexion() {
 
 testConnexion();
 
+const errorHandler = require('./middlewares/errorHandler');
+app.use(errorHandler);
+
 app.listen(process.env.PORT, () => console.log(`Server running on port ${process.env.PORT}`));
